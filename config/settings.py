@@ -30,7 +30,7 @@ GROQ_API_KEY = config("GROQ_API_KEY", default=None) or None
 AI_DAILY_LIMIT = config('AI_DAILY_LIMIT', default=30, cast=int)
 
 # Bot yuboradigan kirish havolasi uchun sayt manzili
-SITE_URL = config('SITE_URL', default='https://lifegym-kapp.onrender.com')
+SITE_URL = config('SITE_URL', default='https://gym-life-kfjt.onrender.com')
 
 # Ishonchli proksi (Render, nginx) ortida ishlayotgan bo'lsa True qiling
 BEHIND_PROXY = config('BEHIND_PROXY', default=False, cast=bool)
@@ -42,7 +42,8 @@ if BEHIND_PROXY:
 
 # Hostlar ro'yxati
 ALLOWED_HOSTS = [
-    h.strip() for h in config('ALLOWED_HOSTS', default='127.0.0.1,localhost').split(',') if h.strip()
+    h.strip() for h in config('ALLOWED_HOSTS',
+                  default='127.0.0.1,localhost').split(',') if h.strip()
 ]
 
 
