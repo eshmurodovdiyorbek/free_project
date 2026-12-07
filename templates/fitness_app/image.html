@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profil Sozlamalari | Life GYM{% endblock %}
+
+{% block content %}
+<div class="site-info-wrapper" style="max-width: 500px; margin: 40px auto; padding: 30px;">
+    <h3 style="color: #ffffff; margin-bottom: 25px; text-align: center; font-weight: 700;">Profil Sozlamalari</h3>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- AVATAR UCHUN AYLI BLOK -->
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div class="avatar-upload-box" onclick="document.getElementById('avatar-input').click();">
+                {% if request.user.profil.avatar %}
+                    <img src="{{ request.user.profil.avatar.url }}" alt="User Avatar" class="avatar-preview-img" id="avatar-preview">
+                    <div class="avatar-placeholder" id="avatar-placeholder" style="display: none;">👤</div>
+                {% endif %}
+            </div>
+
+            <!-- YASHIRIN FAYL INPUTI -->
+            <input type="file" name="avatar" id="avatar-input" accept="image/*" style="display: none;" onchange="previewImage(event)">
+
+            <p style="color: #00b894; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-top: 8px;" onclick="document.getElementById('avatar-input').click();">
+                Rasm tanlash uchun bosing
+            </p>
+        </div>
+
+        <!-- TUGMALAR -->
+        <div style="display: flex; gap: 12px; align-items: center; justify-content: center;">
+            <button type="submit" class="cta-button" style="border: none; cursor: pointer; padding: 12px 30px;">
+                Saqlash
+            </button>
+            <a href="{% url 'user_list' %}" style="color: #94a3b8; text-decoration: none; font-weight: 600; padding: 12px 20px;">
+                Orqaga
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

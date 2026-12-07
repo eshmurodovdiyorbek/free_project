@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tizimga kirish | Life GYM{% endblock %}
+
+{% block extra_css %}
+<!-- CSS fayl ulash -->
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% endblock %}
+
+{% block content %}
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 20px 0;">
+    <div class="auth-card">
+
+        <!-- Tablar: Kirish / Ro'yxatdan o'tish -->
+        <div class="tab-header">
+            <button id="tab-login" class="tab-btn active" onclick="switchTab('login')">Kirish</button>
+            <button id="tab-register" class="tab-btn" onclick="switchTab('register')">Ro'yxatdan o'tish</button>
+        </div>
+
+        <h2 id="form-title" class="auth-title">Tizimga kirish</h2>
+        <p id="form-subtitle" class="auth-subtitle">Ma'lumotlaringizni to'g'ri kiriting</p>
+
+        <!-- Xatolik xabarlari -->
+        {% if messages %}
+            {% for message in messages %}
+            <div style="background-color: rgba(255, 75, 90, 0.15); border: 1px solid #ff4b5a; color: #ff4b5a; padding: 10px 15px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem; text-align: center;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <form id="auth-form" method="POST" action="{% url 'login_page' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action_type" id="action_type" value="login">
+
+            <!-- Username -->
+            <div class="form-group">
+                <label>Username (Login)</label>
+                <input type="text" name="username" placeholder="Name" required class="form-input">
+            </div>
+
+            <!-- Telefon raqam (Maska bilan) -->
+            <div class="form-group" id="phone-group" style="display: none;">
+                <label>Telefon raqam</label>
+                <input type="tel" name="phone" id="phone_input" placeholder="+998 90-123-45-67" class="form-input" oninput="formatPhoneNumber(this)" maxlength="17">
+            </div>
+
+            <!-- Parol -->
+            <div class="form-group">
+                <label id="pass-label">Parol</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" placeholder="••••••••" required class="form-input" oninput="checkPasswordStrength()">
+                    <span class="toggle-password" onclick="togglePasswordVisibility('password', this)">👁️</span>
+                </div>
+
+                <!-- Dinamik parol tekshiruvi -->
+                <div id="password-requirements" class="password-requirements" style="display: none;">
+                    <div id="req-length" class="req-item invalid">
+                        <span class="req-icon">✖</span> Kamida 8 ta belgi
+                    </div>
+                    <div id="req-uppercase" class="req-item invalid">
+                        <span class="req-icon">✖</span> Kamida 1 ta katta harf (A-Z)
+                    </div>
+                    <div id="req-lowercase" class="req-item invalid">
+                        <span class="req-icon">✖</span> Kamida 1 ta kichik harf (a-z)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parolni qayta kiritish -->
+            <div class="form-group" id="confirm-pass-group" style="display: none;">
+                <label>Parolni qayta kiritish (Tasdiqlash)</label>
+                <div class="password-wrapper">
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" class="form-input">
+                    <span class="toggle-password" onclick="togglePasswordVisibility('confirm_password', this)">👁️</span>
+                </div>
+            </div>
+
+            <!-- Parol esdan chiqdimi? -->
+            <div id="forgot-link-box" style="text-align: center; margin-bottom: 20px;">
+                <a href="javascript:void(0)" onclick="switchTab('reset')" style="color: #ff4b5a; font-size: 0.88rem; font-weight: 600; text-decoration: none;">
+                    Login yoki kod esdan chiqdimi? Tiklash
+                </a>
+            </div>
+
+            <!-- Submit Tugmasi -->
+            <button type="submit" id="submit-btn" class="submit-btn">
+                Tizimga kirish
+            </button>
+        </form>
+
+        <div style="margin-top: 15px;">
+            <a href="{% url 'home' %}" class="back-btn">&larr; Ortga (Bosh sahifa)</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- JS fayl ulash -->
+<script src="{% static 'js/login.js' %}"></script>
+{% endblock %}

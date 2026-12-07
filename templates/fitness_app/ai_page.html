@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Alohida ajratilgan CSS fayl -->
+<link rel="stylesheet" href="{% static 'css/ai_response(2).css' %}">
+<!-- Chart.js Kutubxonasi -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="ai-page-wrapper">
+
+    <!-- HEADER -->
+    <div class="ai-page-header">
+        <h1 class="ai-page-title">Fitness {{ period_label }} rejangiz tayyor!</h1>
+        <p class="ai-page-sub">Javoblaringiz va ko'rsatkichlaringizni tahlil qilib, maqsadingiz sari shaxsiy yo'l tuzdik.</p>
+    </div>
+
+    <!-- USER PROFIL XULOSASI -->
+    <div class="user-summary-card">
+        <div class="summary-item">
+            <span class="summary-label">📏 Bo'yingiz:</span>
+            <span class="summary-val">{{ profile.buyi }} cm</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">⚖️ Vazningiz:</span>
+            <span class="summary-val">{{ profile.vazni }} kg</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">🎯 Maqsadingiz:</span>
+            <span class="summary-val">{{ profile.maqsadi|default:"Sog'lom turmush" }}</span>
+        </div>
+    </div>
+
+    <!-- 📈 DIAGRAMMA BLOKI -->
+    <div class="chart-section-card">
+        <h2 class="section-title">Sizning {{ period_label }} rejangiz bo'yicha kutilayotgan o'sish dinamikasi:</h2>
+        <div class="chart-container">
+            <canvas id="progressChart"></canvas>
+        </div>
+    </div>
+
+    <!-- REJAGA NIMALAR KIRADI -->
+    <h2 class="section-title-outer">Sizning rejangizga nimalar kiradi:</h2>
+
+    <div class="plan-features-list">
+        <!-- 1-Blok: Ovqatlanish -->
+        <div class="feature-card">
+            <div class="feature-icon">🥗</div>
+            <div class="feature-content">
+                <h3>Moslashtirilgan {{ period_label }} ratsion</h3>
+                <p>{{ advice_data.nutrition }}</p>
+            </div>
+        </div>
+
+        <!-- 2-Blok: Mashqlar -->
+        <div class="feature-card">
+            <div class="feature-icon">🏃‍♂️</div>
+            <div class="feature-content">
+                <h3>{{ period_label }} qadam-baqadam mashqlar</h3>
+                <p>{{ advice_data.workout }}</p>
+            </div>
+        </div>
+
+        <!-- 3-Blok: AI Tahlili -->
+        <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <div class="feature-content">
+                <h3>Sun'iy intellektning chuqur tavsiyasi</h3>
+                <p>{{ advice_data.ai_recommendation }}</p>
+            </div>
+        </div>
+
+        <!-- 4-Blok: Natija -->
+        {% if advice_data.timeline %}
+        <div class="feature-card feature-highlight">
+            <div class="feature-icon">🛡️</div>
+            <div class="feature-content">
+                <h3>Kutilayotgan {{ period_label }} natija va nazorat</h3>
+                <p>{{ advice_data.timeline }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- HARAKAT TUGMALARI -->
+    <div class="ai-page-actions">
+        <a href="{% url 'reports' %}" class="btn-secondary">← Boshqa kartani tanlash</a>
+        <a href="{% url 'user_list' %}" class="btn-primary-action">Davom etish</a>
+    </div>
+</div>
+
+{{ chart_data|json_script:"chart-data" }}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('progressChart').getContext('2d');
+
+    const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+    const labels = chartData.labels;
+    const scores = chartData.scores;
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Natijaga erishish ko\'rsatkichi (%)',
+                data: scores,
+                borderColor: '#48bb78',
+                backgroundColor: 'rgba(72, 187, 120, 0.12)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#38b2ac',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 6,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#a0aec0' }
+                },
+                x: {
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: { color: '#a0aec0' }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: { color: '#e2e8f0', font: { size: 14, weight: '500' } }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
